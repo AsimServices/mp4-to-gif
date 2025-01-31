@@ -1,0 +1,421 @@
+<!-- templates/index.html (Frontend) -->
+<!DOCTYPE html>
+<html>
+
+<head>
+    <title>GIF Compressor</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #6366f1;
+            --secondary: #8b5cf6;
+            --accent: #ec4899;
+            --background: #0f172a;
+            --text: #f8fafc;
+            --card-bg: rgba(30, 41, 59, 0.7);
+        }
+
+        body {
+            font-family: 'Segoe UI', system-ui, sans-serif;
+            background: linear-gradient(45deg, var(--background), #1e293b);
+            color: var(--text);
+            min-height: 100vh;
+            margin: 0;
+            padding: 2rem;
+            line-height: 1.6;
+        }
+
+        .container {
+            background: var(--card-bg);
+            backdrop-filter: blur(12px);
+            border-radius: 1.5rem;
+            padding: 2rem;
+            margin: 0 auto;
+            max-width: 800px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 2rem;
+            background: linear-gradient(45deg, var(--primary), var(--accent));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-align: center;
+        }
+
+        .preview-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1.5rem;
+            margin: 2rem 0;
+        }
+
+        .preview-box {
+            background: var(--card-bg);
+            border-radius: 1rem;
+            padding: 1.5rem;
+            position: relative;
+            overflow: hidden;
+            transition: transform 0.3s ease;
+            border: 2px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .preview-box:hover {
+            transform: translateY(-5px);
+        }
+
+        .preview-box::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: linear-gradient(45deg, transparent, var(--primary), transparent);
+            animation: shine 4s infinite;
+        }
+
+        .preview-box h3 {
+            margin-top: 0;
+            color: var(--text);
+            font-weight: 600;
+        }
+
+        .controls {
+            margin: 2rem 0;
+            display: grid;
+            gap: 1.5rem;
+        }
+
+        .slider-container {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            background: rgba(255, 255, 255, 0.05);
+            padding: 1rem;
+            border-radius: 0.75rem;
+        }
+
+        input[type="range"] {
+            flex-grow: 1;
+            height: 6px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 4px;
+            -webkit-appearance: none;
+        }
+
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 20px;
+            height: 20px;
+            background: var(--primary);
+            border-radius: 50%;
+            cursor: pointer;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+            transition: all 0.2s ease;
+        }
+
+        input[type="range"]::-webkit-slider-thumb:hover {
+            transform: scale(1.1);
+            background: var(--secondary);
+        }
+
+        button {
+            background: linear-gradient(45deg, var(--primary), var(--secondary));
+            color: white;
+            padding: 1rem 2rem;
+            border: none;
+            border-radius: 0.75rem;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 16px rgba(99, 102, 241, 0.4);
+        }
+
+        button i {
+            font-size: 1.2em;
+        }
+
+        #downloadBtn {
+            background: linear-gradient(45deg, var(--accent), #f472b6);
+            display: none;
+        }
+
+        #fileInput {
+            width: 100%;
+            padding: 1.5rem;
+            border: 2px dashed rgba(255, 255, 255, 0.2);
+            border-radius: 1rem;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        #fileInput:hover {
+            border-color: var(--primary);
+            background: rgba(99, 102, 241, 0.1);
+        }
+
+        @keyframes shine {
+            0% {
+                transform: rotate(45deg) translateX(-150%);
+            }
+
+            100% {
+                transform: rotate(45deg) translateX(150%);
+            }
+        }
+
+        img {
+            border-radius: 0.5rem;
+            max-width: 100%;
+            height: auto;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+        }
+
+        .loader {
+            width: 40px;
+            height: 40px;
+            border: 4px solid var(--primary);
+            border-bottom-color: transparent;
+            border-radius: 50%;
+            animation: rotation 1s linear infinite;
+            display: none;
+            margin: 20px auto;
+        }
+
+        @keyframes rotation {
+            0% {
+                transform: rotate(0deg);
+            }
+
+            100% {
+                transform: rotate(360deg);
+            }
+        }
+
+        .progress-container {
+            width: 100%;
+            height: 8px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 4px;
+            margin: 20px 0;
+            display: none;
+        }
+
+        .progress-bar {
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary), var(--secondary));
+            border-radius: 4px;
+            transition: width 0.3s ease;
+            width: 0%;
+        }
+
+        /* Modify existing button styles */
+        button:disabled {
+            opacity: 0.7;
+            cursor: not-allowed;
+            background: linear-gradient(45deg, #4a5568, #2d3748);
+        }
+
+        /* Add processing state */
+        .processing {
+            position: relative;
+            overflow: hidden;
+        }
+
+        .processing::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg,
+                    transparent,
+                    rgba(255, 255, 255, 0.2),
+                    transparent);
+            animation: loading 1.5s infinite;
+        }
+
+        @keyframes loading {
+            100% {
+                left: 100%;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <h1>GIF Compressor</h1>
+
+        <input type="file" id="fileInput" accept="video/*,image/gif">
+
+        <div class="controls">
+            <div class="slider-container">
+                <label>FPS: <span id="fpsValue">8</span></label>
+                <input type="range" id="fpsSlider" min="1" max="30" value="8">
+            </div>
+            <div class="slider-container">
+                <label>Scale: <span id="scaleValue">500</span>px</label>
+                <input type="range" id="scaleSlider" min="100" max="1000" value="500">
+            </div>
+        </div>
+
+        <button onclick="processFile()">
+            <i class="fas fa-compress-alt"></i>
+            Compress GIF
+        </button>
+        <button id="downloadBtn" onclick="downloadGif()">
+            <i class="fas fa-download"></i>
+            Download
+        </button>
+        <!-- Add these elements below the buttons -->
+        <div class="progress-container">
+            <div class="progress-bar"></div>
+        </div>
+        <div class="loader"></div>
+        <div class="preview-container">
+            <div class="preview-box">
+                <h3>Original Preview</h3>
+                <div id="originalPreview"></div>
+            </div>
+            <div class="preview-box">
+                <h3>Compressed Preview</h3>
+                <div id="compressedPreview"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let compressedData = null;
+
+        // File input change event
+
+        document.getElementById('fileInput').addEventListener('change', function (e) {
+            const file = e.target.files[0];
+            if (!file) return;
+
+            const previewContainer = document.getElementById('originalPreview');
+            previewContainer.innerHTML = ''; // Clear previous preview
+
+            const url = URL.createObjectURL(file);
+
+            if (file.type.startsWith('video/')) {
+                const video = document.createElement('video');
+                video.src = url;
+                video.controls = true;
+                video.style.maxWidth = '100%';
+                video.style.maxHeight = '200px';
+                previewContainer.appendChild(video);
+            } else if (file.type.startsWith('image/')) {
+                const img = document.createElement('img');
+                img.src = url;
+                img.style.maxWidth = '100%';
+                img.style.maxHeight = '200px';
+                previewContainer.appendChild(img);
+            } else {
+                previewContainer.innerHTML = '<p>Unsupported file type</p>';
+            }
+        });
+
+        // Update FPS slider value
+        document.getElementById('fpsSlider').addEventListener('input', function (e) {
+            document.getElementById('fpsValue').textContent = e.target.value;
+        });
+
+        // Update Scale slider value
+        document.getElementById('scaleSlider').addEventListener('input', function (e) {
+            document.getElementById('scaleValue').textContent = e.target.value;
+        });
+
+        // Process file
+        async function processFile() {
+            const file = document.getElementById('fileInput').files[0];
+            if (!file) return alert('Please select a file first!');
+
+            const compressBtn = document.querySelector('button[onclick="processFile()"]');
+            const loader = document.querySelector('.loader');
+            const progressContainer = document.querySelector('.progress-container');
+            const progressBar = document.querySelector('.progress-bar');
+
+            compressedData = null;
+            document.getElementById('downloadBtn').style.display = 'none';
+
+            try {
+                compressBtn.disabled = true;
+                loader.style.display = 'block';
+                progressContainer.style.display = 'block';
+
+                const formData = new FormData();
+                formData.append('file', file);
+                formData.append('fps', document.getElementById('fpsSlider').value);
+                formData.append('scale', document.getElementById('scaleSlider').value);
+
+                const response = await fetch('/api/process', { method: 'POST', body: formData });
+
+                console.log("Response:", response);
+
+                let progress = 0;
+                const interval = setInterval(() => {
+                    progress += Math.random() * 10;
+                    progressBar.style.width = Math.min(progress, 95) + '%';
+                }, 200);
+
+                const data = await response.json();
+                clearInterval(interval);
+                progressBar.style.width = '100%';
+
+                if (data.error) throw new Error(data.error);
+
+                compressedData = data.gif_data;
+                const dataUrl = `data:${data.mime_type};base64,${compressedData}`;
+                document.getElementById('compressedPreview').innerHTML =
+                    `<img src="${dataUrl}" style="max-width: 100%; max-height: 200px;">`;
+                document.getElementById('downloadBtn').style.display = 'inline-block';
+            } catch (error) {
+                console.error("Error:", error);
+                alert('Error: ' + error.message);
+            } finally {
+                compressBtn.disabled = false;
+                loader.style.display = 'none';
+                progressContainer.style.display = 'none';
+                progressBar.style.width = '0%';
+            }
+        }
+
+        // Download compressed GIF
+        async function downloadGif() {
+            if (!compressedData) return;
+
+            const response = await fetch('/api/download', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ gif_data: compressedData })
+            });
+            const blob = await response.blob();
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'compressed.gif';
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            window.URL.revokeObjectURL(url);
+        }
+
+    </script>
+</body>
+
+</html>
